@@ -14,7 +14,7 @@
             <div class="header-row header-full">
                 <div class="name">
                     <a href="/" class="name-link" aria-label="Home">
-                        <span>Evan Kaba</span><span> > Projects > Servers</span>
+                        <span>Evan Kaba</span><span></span>
                     </a>
                 </div>
                 <div class="header-actions">
@@ -38,7 +38,7 @@
             <div class="header-row header-compact" aria-label="Compact header">
                 <div class="name">
                     <a href="/" class="name-link sm">
-                        <span>Evan Kaba</span><span> > Projects > Servers</span>
+                        <span>Evan Kaba</span><span></span>
                     </a>
                 </div>
                 <div class="header-actions">
@@ -67,9 +67,13 @@
 
             <div class="text">
                 <h2>Architecture</h2>
-                <p>I primarily use a Hewlett Packard Enterprise ProLiant DL360 Gen10 for homelabbing. </p>
-                <h3>Workloads</h3>
-                <p>So what do I use a 1U rackmount server for?</p>
+                <p>At the moment I've consolidated all of my services onto one Hewlett Packard Enterprise ProLiant DL360 Gen10. In the past I've used Raspberry Pi's for small applications like a Wireguard VPN, Pi-Hole Ad-blocker, and time server, but I've found management through a central interface (Proxmox) is significantly less likely to burn through your time, and a few LXCs work just as well.     </p>
+                <p>Since legitimate rackmount servers are loud, hot, and power hungry, running additional machines isn't really practical for my usecases.</p>
+                <p>On the horizon could be a swap to a HPE ProLiant DL380 Gen10 (2U) with a front NVME SSD cage, two NVIDIA A4000 cards with high performance PSUs and dual 16x risers for local LLM inference and experimentation.</p>
+                
+                <h2>Workloads</h2>
+                <p>So what do I use a 1U rackmount server for? And why not use an old gaming PC or laptop?</p>
+                <p>I run:</p>
                 <ul>
                     <li>Proxmox for virtualization</li>
                     <li>TrueNAS for:
@@ -81,15 +85,17 @@
                     </li>
                     <li>A Tailscale node for remote access/VPN</li>
                     <li>Caddy for HTTPS & reverse proxying</li>
-                    <li>pfSense firewall</li>
+                    <li>pfSense firewall and network DMZ</li>
                     <li>DuckDNS for dynamic DNS IP resolution (Cloudflare domain points here)</li>
-                    <li>An Ubuntu/Linux development server for long-horizon agent tasks & project hosting</li>
-                    <li>A Mattermost server for experimenting</li>
-                    <li>Crafty Controller to manage Minecraft servers</li>
+                    <li>An Ubuntu/Linux VM for long-horizon agent tasks & project development</li>
+                    <li>A Mattermost server for fun</li>
+                    <li>Crafty Controller to manage Minecraft servers (as well as Terraria and other games too!)</li>
+                    <li>And soon 9front and Haiku OS VMs</li>
                 </ul>
-                <p>Ironically, this website is hosted on GitHub Pages.</p>
-                
-                <h3>Hardware Specs</h3>
+                <p>Ironically, this website is served by GitHub Pages.</p>
+                <p>Private services like Samba and management interfaces are protected by VLAN separation. I use a subnet for outside-facing services, like Minecraft servers or Jellyfin, and another for control panels and personal devices.</p>
+
+                <h2>Server Specs</h2>
                 <ul>
                     <li>Intel Xeon Gold 5122 3.60 GHz Quad-Core 16.5 MB LGA 3647 CPU </li>
                     <li>HPE 16 GB 2400 MT/s DDR4 ECC Memory (12x) </li>
@@ -97,53 +103,54 @@
                         <ul>
                             <li>RAID 1: (2x) 1 TB HPE HDDs - Proxmox & VM Hosts</li>
                             <li>RAID 5: (5x) 1 TB HPE HDDs - TrueNAS</li>
-                            <li>RAID 0: (1x) 120 GB Intel SSD - Minecraft Servers</li>
+                            <li>RAID 0: (1x) 120 GB Intel SSD - Game Servers</li>
                         </ul></li>
                 </ul>
-                <p>Private services like Samba and management interfaces are protected by VLAN separation. I use a separate subnet for outside-facing services, like Minecraft servers or Jellyfin, and another for private services and personal devices.</p>
             </div><div class="media">
-                <img src="assets/sys.png" alt="system fastfetch" width="100%">
+                <img src="assets/sys.png" alt="system fastfetch" width="100%"><p>Absolutely nasty en_US.UTF-8 locale</p>
             </div>
 
             <div class="text">
-                <h2>Beginnings</h2>
+                <h1>Beginnings</h1>
                 <p>This all started around 2014 when some friends and I decided to leave our home server, <a href="https://youtu.be/32wBhDfQ-9M?si=gHhgTKrEmZnwGXHq"><i>mc.carrotcraft.net</i></a>, and wanted to play on our own worlds with our own rules in private.</p>
-                <p>At the time I was really interested in computers/coding and decided I'd try to figure it out myself, rather than trying to convince my parents to pay for a server.</p>
+                <p>At the time I was really interested in computers/coding and decided I'd try to figure it out myself, rather than convincing my parents to rent from an online service.</p>
                 <p>I remember spending hours across different <a href="https://youtu.be/kTmuhcS5Hk0?si=kGA2SAz378GDyKOS">tutorials</a>, trying to figure out what was the best approach. I knew Minecraft was programmed in Java, and had previously installed the Tekkit Launcher for Hexxit, Voltz, and <a href="https://www.youtube.com/watch?v=b_TD-9vAmcE&list=PLEbtIY4p_ltr_MIH-W8BglHe3V8BIESO1">Attack of the B-Team</a>, had figured out how to install Forge and load mods to play alongside some of my favorite YouTube LPs (<a href="https://www.youtube.com/watch?v=xUFcH5v_TRA">1</a>) (<a href="https://www.youtube.com/playlist?list=PLF0C98A6EDC6EE389">2</a>) (<a href="https://www.youtube.com/watch?v=MIX8QvMlF2A&list=PLEbtIY4p_ltqgP-wNEac3yzK0JVxGFh90">3</a>), so I felt confident.</p>
                 <p>I settled on CraftBukkit since we wanted "/home," "/tpa," and "/nick" which I later learned were from the Essentials plugin.
                 I didn't want my friends to have to download anything sketchy off the internet, so Hamachi was out of the question. This left port forwarding, which seemed scary and dangerous, since you'd log into your router settings and enter some weird numbers.
                 </p>
-                <p>Long story short, this was my introduction to networking and after allocating 2 GB of RAM for the server jar, and the remaining 2 GB of my glorious <b>HP 2000</b> machine, I had a functioning server my friends could connect to.</p>
+                <p>Long story short, this was my introduction to networking and after allocating 2 GB of RAM for the server jar, and the remaining 2 GB of my glorious <b>HP 2000</b> machine to the Minecraft client, I had a functioning server my friends and I could play on.</p>
                 <p>Since my Minecraft username was <i>RexSuperstar</i>, I decided to call it <b>RexCraft</b>.</p>
             </div><div class="media">
-                <img src="assets/HP2000.jpg" alt="My first computer." width="100%">
+                <img src="assets/HP2000.jpg" alt="My first computer." width="100%"><p>The goat</p>
             </div>
 
 
             <div class="text">
                 <h3>Scaling</h3>
                 <p>Now moving 2 or 3 years forward, I had enough Christmas/birthday money (and my parents had agreed to help out) and built my first gaming computer featuring an AMD FX-8320 3.5 GHz 8-Core Processor, EVGA Superclocked GTX 970, and 32 GB of Corsair DDR3-1600 Memory. This left me with my first spare computer, which quickly became the dedicated server machine. Around this time I also began experimenting with Linux, having been infatuated with hacking and seen videos demoing Kali Linux.</p>
-                <p>At this point, I had changed my username to <i>GalaxyRex25</i>, so the server became <b>GalaxyCraft</b>. Anyone around my age dreamed of having a YouTube channel, so our server gained ranks and a hierarchy of <i>Owner</i>, <i>Co-Owner</i>, <i>Head-Admin</i>, <i>Admin</i>, and <i>Mod</i>, although we never publicized the server IP.</p>
-                <p>I had also met some online friends on a MumboJumbo redstone livestream, and had spent some time learning the <a href="https://dev.bukkit.org/projects/permissionsex">PermissionsEx</a> plugin, so I began getting comfortable with editing config files and started using Notepad++.</p>
-                <p>Servers with 10+ friends concurrently playing became infeasible to run on my old laptop, so I went back to hosting and playing the game on the same computer. </p>
+                <p>At this point, I had changed my username to <i>GalaxyRex25</i>, so the server became <b>GalaxyCraft</b>. Anyone around my age dreamed of having a YouTube channel, so our server gained ranks and a hierarchy of <i>Owner</i>, <i>Co-Owner</i>, <i>Head-Admin</i>, <i>Admin</i>, and <i>Mod</i> distributed meaninglessly amongust my friends, although we never publicized the server IP.</p>
+                <p>I had also met some people online through a MumboJumbo redstone livestream, joined their server staff, and spent some time learning the <a href="https://dev.bukkit.org/projects/permissionsex">PermissionsEx</a> plugin. This lead me to become comfortable with editing config files and even switched to using Notepad++ instead of regular Notepad.</p>
+                <p>Servers with 10+ friends concurrently playing became infeasible to run on my old laptop, so I went back to hosting and playing on the same computer. </p>
                 <p>A subset of my friends and I became obsessed with <a href="https://www.youtube.com/watch?v=WNA3lsmD8M4&list=PLaAVDbMg_XAoIzvMEoPyg7mW0T0gDZezo">Project Ozone 2</a>, whose server refused to start with only 3 GB of RAM and a slow HDD.</p>
             </div> 
-            <div class="media"></div>
+            <div class="media"><img src="assets/ozone.png" width="100%"><p>Standing above the ME system I architected. (Yes those are P2P tunnels)</p></div>
             <div class="text">
                 <p>Now in my freshman year of high school, I had taken my first engineering class and learned the <b>Autodesk Inventor</b> CAD package. My proficiency (which growing up with Lego in the house produced) caught the attention of my teacher, the advisor of the FIRST Robotics team at my school, who suggested I join.</p>
-                <p>At this time I'd saved up enough money and purchased a <b>ThinkPad X1 Extreme Gen 2</b>, which meant I again had a spare computer to run my Minecraft servers.</p>
-                <p>At first I started with Ubuntu 18.04, having learned about it from hours on tech YouTube every night, but later settled on Linux Mint 20. I didn't have a spare monitor to connect to the computer, so I discovered TeamViewer, VNC, and SSH.</p>
+                <p>I ended up joining, and I'd saved up enough money and purchased a <b>ThinkPad X1 Extreme Gen 2</b> so I could CAD where ever I went, which meant I again had a spare computer to run my Minecraft servers.</p>
+                <p>At first I started with Ubuntu 18.04, which I'd heard about from hours on tech YouTube every night, but later settled on Linux Mint 20. I didn't have a spare monitor to connect to the computer, so I discovered TeamViewer, VNC, and SSH.</p>
             </div>
             <div class="media"><img src="assets/linuxmint.jpg" width="100%"><p>Moving files from Ubuntu to Mint.</p></div>
 
             <div class="text">
                 <h3>Enter the rack</h3>
                 <p>Towards the end of high school, a friend's dad decommissioned a <b>Dell FS12-TY</b> server which led me to learn more about BIOS, consumer-enterprise hardware differences, Proxmox, and RAID storage redundancy.</p>
+                <p>My old rig was given to someone else to get into PC gaming.</p>
             </div>
             <div class="media"><img src="assets/rack.jpg" width="100%"><p>My first basement server setup!</p></div>
 
             <div class="text">
-                <p>Then during the beginning of my sophomore year of college, a few more servers came into my possession, including the HPE DL360 Gen10, and here we are.</p>
+                <p>Then during my sophomore year of college, a few more servers came into my possession, including the HPE DL360 Gen10, and here we are.</p>
+                <p>Since I'm in school far from this setup, maintenance can be difficult, so I've tried to work in as much redundancy as I can through Raid and periodic offsite backups.</p>
             </div>
             <div class="media"><img src="assets/servers.jpg" width="100%"><p>Installing Proxmox on the DL360 Gen10.</p></div>
         </section>

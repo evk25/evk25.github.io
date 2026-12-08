@@ -1,0 +1,17 @@
+{
+  "default": "line_track.json",
+  "scenes": [
+    {
+      "file": "corridor_test.json",
+      "name": "90-Deg Turn & Ultrasonic Corridor"
+    },
+    {
+      "file": "desk_roam.json",
+      "name": "Desk Roam & Avoidance"
+    },
+    {
+      "file": "line_track.json",
+      "name": "Line Track & Walls"
+    }
+  ]
+}

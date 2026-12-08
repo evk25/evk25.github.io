@@ -1188,6 +1188,7 @@ if (el.cmdForm) el.cmdForm.addEventListener('submit', (e) => {
 window.addEventListener('keydown', (e) => {
   const tag = document.activeElement?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  unlockAudio();
   if (mode === 'standalone') {
     standalone.setKey(e.code, true);
   }

@@ -583,6 +583,7 @@ export class StandaloneController {
     this.lastLineDir = -1;
     this.petTimer = 0;
     this.faultTimer = 0;
+    this.obstacleHoldTimer = 0;
     this.turnRemainingRad = 0;
     this.turnSign = 1;
     this.forwardTimer = 0;
@@ -694,6 +695,15 @@ export class StandaloneController {
     }
 
     if (cmd === 'FORWARD') {
+      if (this.physics.lastUltrasonic.distCm < 15.0 || this.obstacleHoldTimer > 0) {
+        this.uL = 0;
+        this.uR = 0;
+        this.state = 'FAULT';
+        this.rgb = [1, 0, 0];
+        this.faultTimer = 1.0;
+        this.beep();
+        return 'Blocked: obstacle detected (< 15 cm)';
+      }
       const ms = Number.isFinite(arg) && arg > 0 ? arg : 3000;
       this.forwardTimer = ms / 1000;
       this.state = 'FORWARD';
@@ -724,6 +734,13 @@ export class StandaloneController {
     const distCm = this.physics.lastUltrasonic.distCm;
     const [irL, irC, irR] = this.physics.lastIR.ir;
 
+    if (distCm < 15.0) {
+      this.obstacleHoldTimer = 0.12;
+    } else {
+      this.obstacleHoldTimer = Math.max(0, this.obstacleHoldTimer - safeDt);
+    }
+    const obstacleDetected = distCm < 15.0 || this.obstacleHoldTimer > 0;
+
     if (this.estopLatched) {
       this.uL = 0;
       this.uR = 0;
@@ -750,10 +767,21 @@ export class StandaloneController {
         (this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0) -
         (this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0);
 
-      this.uL = clamp(fwd * 0.78 - turn * 0.55, -1, 1);
-      this.uR = clamp(fwd * 0.78 + turn * 0.55, -1, 1);
-      this.state = fwd !== 0 ? 'FORWARD' : 'TURN';
-      this.rgb = [1, 1, 0];
+      const obstacleBlocked = fwd > 0 && obstacleDetected;
+      const effectiveFwd = obstacleBlocked ? 0 : fwd;
+
+      this.uL = clamp(effectiveFwd * 0.78 - turn * 0.55, -1, 1);
+      this.uR = clamp(effectiveFwd * 0.78 + turn * 0.55, -1, 1);
+      if (obstacleBlocked && turn === 0) {
+        if (this.state !== 'FAULT') {
+          this.beep();
+        }
+        this.state = 'FAULT';
+        this.rgb = [1, 0, 0];
+      } else {
+        this.state = effectiveFwd !== 0 ? 'FORWARD' : 'TURN';
+        this.rgb = obstacleBlocked ? [1, 0, 0] : [1, 1, 0];
+      }
       return;
     }
 
@@ -799,7 +827,7 @@ export class StandaloneController {
     }
 
     if (this.state === 'FORWARD') {
-      if (distCm < 15.0) {
+      if (obstacleDetected) {
         this.uL = 0;
         this.uR = 0;
         this.state = 'FAULT';
@@ -822,7 +850,7 @@ export class StandaloneController {
     }
 
     if (this.state === 'LINEFOLLOW') {
-      if (distCm < 15.0) {
+      if (obstacleDetected) {
         this.uL = 0;
         this.uR = 0;
         this.state = 'FAULT';

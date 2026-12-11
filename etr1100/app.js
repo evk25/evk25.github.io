@@ -855,10 +855,12 @@ async function loadSceneByFile(file) {
 
 async function initScenes() {
   let list = [];
+  let defaultFile = null;
   try {
     const res = await fetch('./scenes/index.json');
     if (res.ok) {
       const raw = await res.json();
+      if (raw && typeof raw.default === 'string') defaultFile = raw.default;
       const arr = Array.isArray(raw) ? raw : raw.scenes || [];
       list = arr.map((item) =>
         typeof item === 'string'
@@ -887,7 +889,10 @@ async function initScenes() {
     opt.textContent = item.label;
     el.sceneSelect.appendChild(opt);
   }
-  await loadSceneByFile(list[0].file);
+  const initialFile =
+    defaultFile && list.some((item) => item.file === defaultFile) ? defaultFile : list[0].file;
+  el.sceneSelect.value = initialFile;
+  await loadSceneByFile(initialFile);
 }
 
 // ---------------------------------------------------------------------------

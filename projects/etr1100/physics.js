@@ -576,6 +576,7 @@ export class StandaloneController {
     this.rgb = [0, 1, 0];
     this.estopLatched = false;
     this.beepSeq = 0;
+    this.beepType = 'default';
     this.uL = 0;
     this.uR = 0;
 
@@ -591,7 +592,8 @@ export class StandaloneController {
     this.roamTimer = 0;
   }
 
-  beep() {
+  beep(type = 'default') {
+    this.beepType = type;
     this.beepSeq += 1;
   }
 
@@ -632,7 +634,7 @@ export class StandaloneController {
       this.rgb = [1, 0, 0];
       this.turnRemainingRad = 0;
       this.forwardTimer = 0;
-      this.beep();
+      this.beep('error');
       return 'E-STOP LATCHED (click Reset or send RESET)';
     }
 
@@ -653,7 +655,7 @@ export class StandaloneController {
       this.uR = 0;
       this.state = 'FAULT';
       this.rgb = [1, 0, 0];
-      this.beep();
+      this.beep('error');
       return 'Blocked: E-STOP active (send RESET to clear)';
     }
 
@@ -681,7 +683,7 @@ export class StandaloneController {
       this.petTimer = 1.5;
       this.uL = 0;
       this.uR = 0;
-      this.beep();
+      this.beep('pet');
       return 'PET triggered (blue flash + beep)';
     }
 
@@ -701,7 +703,7 @@ export class StandaloneController {
         this.state = 'FAULT';
         this.rgb = [1, 0, 0];
         this.faultTimer = 1.0;
-        this.beep();
+        this.beep('error');
         return 'Blocked: obstacle detected (< 15 cm)';
       }
       const ms = Number.isFinite(arg) && arg > 0 ? arg : 3000;
@@ -753,6 +755,9 @@ export class StandaloneController {
     if (this.physics.battV < BATT_LOW) {
       this.uL = 0;
       this.uR = 0;
+      if (this.state !== 'FAULT') {
+        this.beep('error');
+      }
       this.state = 'FAULT';
       this.rgb = [1, 0, 0];
       return;
@@ -774,7 +779,7 @@ export class StandaloneController {
       this.uR = clamp(effectiveFwd * 0.78 + turn * 0.55, -1, 1);
       if (obstacleBlocked && turn === 0) {
         if (this.state !== 'FAULT') {
-          this.beep();
+          this.beep('error');
         }
         this.state = 'FAULT';
         this.rgb = [1, 0, 0];
@@ -833,7 +838,7 @@ export class StandaloneController {
         this.state = 'FAULT';
         this.rgb = [1, 0, 0];
         this.faultTimer = 1.0;
-        this.beep();
+        this.beep('error');
         return;
       }
       this.uL = 0.7;
@@ -856,7 +861,7 @@ export class StandaloneController {
         this.state = 'FAULT';
         this.rgb = [1, 0, 0];
         this.faultTimer = 1.0;
-        this.beep();
+        this.beep('error');
         return;
       }
 

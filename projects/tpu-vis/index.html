@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inside TPU7x: 4D ICI &amp; Collective Dataflow</title>
+  <link rel="stylesheet" href="style.css" />
+  <script defer src="sim.js"></script>
+  <script defer src="hud.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="header-meta">
+        <span class="spec-tag">ARCHITECTURE EXPLAINER // 2×2×2 SLICE</span>
+        <span class="spec-tag spec-tag--muted">ZERO-SWITCH SYSTOLIC FABRIC</span>
+      </div>
+      <h1>Inside TPU7x: 4D ICI &amp; Collective Dataflow</h1>
+      <p class="subtitle">
+        Interactive comparison of 2D/3D/4D Inter-Chip Interconnect topologies, dual-chiplet D2D sharding, and XLA collective pipelining.
+      </p>
+    </header>
+
+    <section class="control-bar" aria-label="Simulation Controls">
+      <div class="control-group">
+        <span class="control-label" id="gen-label">Generation</span>
+        <div id="gen-selector" class="segmented-control" role="group" aria-labelledby="gen-label">
+          <button type="button" class="seg-btn" data-gen="v6e" aria-pressed="false">TPU v6e</button>
+          <button type="button" class="seg-btn" data-gen="v5p" aria-pressed="false">TPU v5p</button>
+          <button type="button" class="seg-btn active" data-gen="tpu7x" aria-pressed="true">TPU7x (Ironwood)</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label" id="collective-label">Collective / Mode</span>
+        <div id="collective-selector" class="segmented-control" role="group" aria-labelledby="collective-label">
+          <button type="button" class="seg-btn active" data-collective="allreduce" aria-pressed="true">All-Reduce</button>
+          <button type="button" class="seg-btn" data-collective="allgather" aria-pressed="false">All-Gather</button>
+          <button type="button" class="seg-btn" data-collective="gpu_compare" aria-pressed="false">GPU Switch Compare</button>
+        </div>
+      </div>
+
+      <div class="control-group control-group--switch">
+        <span class="control-label" id="topology-label">Topology-Aware Sharding</span>
+        <button
+          type="button"
+          id="topology-toggle"
+          class="switch-btn active"
+          role="switch"
+          aria-checked="true"
+          aria-labelledby="topology-label"
+        >
+          <span class="switch-track" aria-hidden="true">
+            <span class="switch-thumb"></span>
+          </span>
+          <span class="switch-state">ON</span>
+        </button>
+      </div>
+
+      <div class="control-group control-group--slider">
+        <div class="slider-header">
+          <label class="control-label" for="batch-slider">Microbatch Size</label>
+          <output id="batch-value" class="mono-readout" for="batch-slider">32</output>
+        </div>
+        <input
+          id="batch-slider"
+          type="range"
+          min="1"
+          max="128"
+          value="32"
+          aria-label="Microbatch size"
+        />
+      </div>
+
+      <div class="control-group control-group--transport">
+        <span class="control-label">Execution</span>
+        <div class="transport-actions">
+          <button type="button" id="btn-play-pause" class="action-btn action-btn--primary" aria-label="Pause or play simulation">
+            Pause
+          </button>
+          <button type="button" id="btn-step" class="action-btn" aria-label="Step forward one cycle">
+            Step
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <main class="viewport-grid" aria-label="Topology Visualizer and Node Inspector">
+      <section class="panel viewport-panel">
+        <div class="panel-header">
+          <div class="panel-title-row">
+            <h2 class="panel-title">2×2×2 Slice Interconnect</h2>
+            <span class="interaction-hint">Drag to orbit · Scroll to zoom · Click node to inspect</span>
+          </div>
+          <div class="legend" aria-label="Interconnect Legend">
+            <span class="legend-item">
+              <span class="swatch swatch--d2d" aria-hidden="true"></span>
+              <span>D2D (4th Dim)</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch swatch--ici" aria-hidden="true"></span>
+              <span>3D ICI</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch swatch--pcie" aria-hidden="true"></span>
+              <span>Host PCIe</span>
+            </span>
+          </div>
+        </div>
+        <div class="canvas-stage canvas-stage--topology">
+          <canvas id="tpu-canvas" aria-label="Interactive 2x2x2 TPU ICI topology visualizer"></canvas>
+        </div>
+      </section>
+
+      <aside id="node-inspector" class="panel inspector-panel" aria-live="polite" aria-label="Selected Chip or Chiplet Details">
+        <div class="panel-header">
+          <h2 class="panel-title">Node Inspector</h2>
+          <span class="spec-tag spec-tag--muted">CHIP / CHIPLET</span>
+        </div>
+        <div class="inspector-empty">
+          <p class="inspector-prompt">Select any chip or dual-chiplet package in the 2×2×2 slice to inspect its coordinates, HBM3E capacity, peak FLOPS, and active ICI/D2D links.</p>
+          <dl class="inspector-defaults">
+            <div class="kv-row">
+              <dt>Slice Geometry</dt>
+              <dd class="mono-readout">2 × 2 × 2 (8 Chips)</dd>
+            </div>
+            <div class="kv-row">
+              <dt>TPU7x Package</dt>
+              <dd class="mono-readout">Dual-Chiplet (D2D)</dd>
+            </div>
+            <div class="kv-row">
+              <dt>MXU Array</dt>
+              <dd class="mono-readout">256 × 256 Systolic</dd>
+            </div>
+          </dl>
+        </div>
+      </aside>
+    </main>
+
+    <section class="telemetry-section" aria-label="Telemetry and Hardware Execution Timeline">
+      <div class="metrics-grid">
+        <article class="metric-card">
+          <span class="metric-label">Effective MXU Utilization</span>
+          <div id="metric-mxu" class="metric-value metric-value--mxu mono-readout">—</div>
+          <span class="metric-sub">256×256 systolic active duty</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">ICI Link Saturation</span>
+          <div id="metric-ici" class="metric-value metric-value--ici mono-readout">—</div>
+          <span class="metric-sub">Bidirectional torus traffic</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">HBM Bandwidth Used</span>
+          <div id="metric-hbm" class="metric-value metric-value--d2d mono-readout">—</div>
+          <span class="metric-sub">On-package memory pressure</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Host CPU Involvement</span>
+          <div id="metric-cpu" class="metric-value metric-value--muted mono-readout">—</div>
+          <span class="metric-sub">PCIe / NCCL control overhead</span>
+        </article>
+      </div>
+
+      <div class="panel trace-panel">
+        <div class="panel-header">
+          <div class="panel-title-row">
+            <h2 class="panel-title">XLA / Perfetto Execution Timeline</h2>
+            <span class="interaction-hint">3-track per-chip hardware schedule (MXU · HBM · ICI/D2D)</span>
+          </div>
+          <div class="legend" aria-label="Timeline Track Legend">
+            <span class="legend-item">
+              <span class="swatch swatch--mxu" aria-hidden="true"></span>
+              <span>MXU Compute</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch swatch--hbm" aria-hidden="true"></span>
+              <span>HBM Load/Store</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch swatch--ici" aria-hidden="true"></span>
+              <span>ICI Send/Recv</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch swatch--d2d" aria-hidden="true"></span>
+              <span>D2D Burst</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch swatch--pcie" aria-hidden="true"></span>
+              <span>Stall / Bubble</span>
+            </span>
+          </div>
+        </div>
+        <div class="canvas-stage canvas-stage--trace">
+          <canvas id="trace-canvas" aria-label="Perfetto/XLA-style hardware execution timeline"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="explainer-grid" aria-label="Architecture Notes">
+      <article class="callout-card">
+        <div class="callout-index">01</div>
+        <h3>Why ICI Beats Switch Fabrics</h3>
+        <p>
+          Each TPU connects directly to its torus neighbors via dedicated 200 GB/s ICI links, eliminating multi-hop GPU leaf-spine switches and Host PCIe/CPU coordination during collectives. At pod scale, reconfigurable Optical Circuit Switches (OCS) dynamically reshape the 3D torus around faults or job boundaries without packet-switch queuing latency.
+        </p>
+      </article>
+
+      <article class="callout-card">
+        <div class="callout-index">02</div>
+        <h3>The 4D (x, y, z, chiplet) Advantage</h3>
+        <p>
+          TPU7x (Ironwood) splits each package into dual chiplets bridged by an ultra-wide Die-to-Die (D2D) interconnect, adding a 4th physical dimension to the 3D torus. Topology-aware XLA sharding maps the innermost Tensor Parallelism axis onto D2D first, cutting cross-chip ICI traffic in half and avoiding link saturation.
+        </p>
+      </article>
+
+      <article class="callout-card">
+        <div class="callout-index">03</div>
+        <h3>Feeding the 256×256 MXU</h3>
+        <p>
+          Ironwood delivers up to 4.6 PFLOPS (4,614 TFLOPS) of FP8 compute per chip. Without 7.38 TB/s (7,380 GB/s) of HBM3E bandwidth and 1.2 TB/s of bidirectional ICI overlapped via XLA software pipelining, low-batch or memory-bound workloads quickly stall the 256×256 systolic array in idle pipeline bubbles.
+        </p>
+      </article>
+    </section>
+  </div>
+</body>
+</html>

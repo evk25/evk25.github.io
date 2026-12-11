@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inside the Groq LPU — Evan Kaba</title>
+  <meta
+    name="description"
+    content="Interactive architectural explainer of the Groq LPU: static 2D spatio-temporal compilation, inverted tile layout, orthogonal stream/instruction dispatch, and plesiosynchronous C2C rings."
+  />
+  <link rel="icon" type="image/x-icon" href="/favicon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="header-row header-full">
+        <div class="name">
+          <a href="/" class="name-link" aria-label="Home">
+            <span>Evan Kaba</span>
+          </a>
+        </div>
+        <nav class="primary-nav" aria-label="Page navigation">
+          <a href="../index.html">Projects</a>
+          <a href="#panel-slides">Slide Exports</a>
+          <a href="#references">References</a>
+        </nav>
+        <div class="header-actions">
+          <a class="icon-btn" href="https://github.com/evk25" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 .5C5.65.5.5 5.65.5 12A11.5 11.5 0 0 0 8.36 22.94c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.3-1.28-1.65-1.28-1.65-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.74.4-1.26.73-1.55-2.55-.3-5.23-1.28-5.23-5.7 0-1.26.45-2.28 1.19-3.09-.12-.3-.52-1.53.11-3.18 0 0 .98-.31 3.2 1.18.94-.26 1.93-.39 2.92-.39s1.98.13 2.92.39c2.22-1.49 3.2-1.18 3.2-1.18.63 1.65.23 2.88.11 3.18.74.81 1.19 1.83 1.19 3.09 0 4.44-2.68 5.4-5.24 5.69.42.36.79 1.07.79 2.16v3.19c0 .31.21.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"
+              />
+            </svg>
+          </a>
+          <a class="icon-btn" href="https://linkedin.com/in/evan-kaba/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+              <path
+                d="M4.98 3.5A2.5 2.5 0 1 1 0 3.5a2.5 2.5 0 0 1 4.98 0ZM.25 8.96h4.5v14.5h-4.5v-14.5Zm7.5 0h4.3v1.98h.06c.6-1.14 2.1-2.34 4.33-2.34 4.63 0 5.48 3.05 5.48 7.01v7.85h-4.5v-6.96c0-1.66-.03-3.8-2.32-3.8-2.32 0-2.68 1.81-2.68 3.68v7.08h-4.5v-14.5Z"
+              />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="header-row header-compact" aria-label="Compact header">
+        <div class="name">
+          <a href="/" class="name-link sm">
+            <span>Evan Kaba</span>
+          </a>
+        </div>
+        <nav class="compact-nav" aria-label="Compact navigation">
+          <a href="../index.html">Projects</a>
+          <a href="#panel-slides">Exports</a>
+          <a href="#references">Refs</a>
+        </nav>
+        <div class="header-actions">
+          <a class="icon-btn sm" href="https://github.com/evk25" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 .5C5.65.5.5 5.65.5 12A11.5 11.5 0 0 0 8.36 22.94c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.3-1.28-1.65-1.28-1.65-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.74.4-1.26.73-1.55-2.55-.3-5.23-1.28-5.23-5.7 0-1.26.45-2.28 1.19-3.09-.12-.3-.52-1.53.11-3.18 0 0 .98-.31 3.2 1.18.94-.26 1.93-.39 2.92-.39s1.98.13 2.92.39c2.22-1.49 3.2-1.18 3.2-1.18.63 1.65.23 2.88.11 3.18.74.81 1.19 1.83 1.19 3.09 0 4.44-2.68 5.4-5.24 5.69.42.36.79 1.07.79 2.16v3.19c0 .31.21.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"
+              />
+            </svg>
+          </a>
+          <a class="icon-btn sm" href="https://linkedin.com/in/evan-kaba/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path
+                d="M4.98 3.5A2.5 2.5 0 1 1 0 3.5a2.5 2.5 0 0 1 4.98 0ZM.25 8.96h4.5v14.5h-4.5v-14.5Zm7.5 0h4.3v1.98h.06c.6-1.14 2.1-2.34 4.33-2.34 4.63 0 5.48 3.05 5.48 7.01v7.85h-4.5v-6.96c0-1.66-.03-3.8-2.32-3.8-2.32 0-2.68 1.81-2.68 3.68v7.08h-4.5v-14.5Z"
+              />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-intro">
+      <h1>Inside the Groq LPU: Deterministic Spatial Streaming &amp; Static Compilation</h1>
+      <p class="subtitle">
+        How a software-first compiler packs a Transformer layer into a cycle-exact 2D space-time binary—eliminating hardware schedulers, caches, and switch fabrics across single dies and plesiosynchronous C2C rings.
+      </p>
+    </div>
+
+    <main class="workspace" aria-label="Interactive Groq LPU Architecture, Compiler, and Die Simulators">
+      <!-- ARCHITECTURE & MEMORY HIERARCHY -->
+      <section class="section section--arch" aria-labelledby="arch-panel-title">
+        <div class="section-header">
+          <div class="section-heading">
+            <h2 id="arch-panel-title">Architecture &amp; Memory Hierarchy</h2>
+            <p class="section-sub">20-slice symmetric inverted tile floorplan and compiler-managed flat scratchpad.</p>
+          </div>
+          <div class="section-actions">
+            <div class="btn-group" role="group" aria-label="Export floorplan schematic">
+              <button type="button" id="btn-export-p0-svg" class="btn btn--sm" aria-label="Export floorplan as SVG">SVG</button>
+              <button type="button" id="btn-export-p0-png" class="btn btn--sm" aria-label="Export floorplan as PNG">PNG</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-col arch-col--nodes">
+            <h3 class="sub-heading">Functional Nodes</h3>
+
+            <figure class="arch-schematic" aria-label="20-slice inverted tile schematic showing North and South ICUs and vertical MEM, VXM, MXM, and SXM columns">
+              <svg id="arch-floorplan-svg" viewBox="0 0 560 132" role="img" aria-label="Groq LPU 20-slice inverted tile layout schematic">
+                <!-- North ICU strip -->
+                <rect x="16" y="8" width="528" height="17" fill="#D63B2F" fill-opacity="0.12" stroke="#D63B2F" stroke-width="1" />
+                <text x="280" y="20" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#D63B2F" letter-spacing="0.05em">NORTH ICU · STATIC VLIW INSTRUCTION WAVE (↓)</text>
+
+                <!-- 20 Symmetric Functional Columns -->
+                <rect x="16" y="32" width="54" height="68" fill="#1D5FD6" fill-opacity="0.10" stroke="#1D5FD6" stroke-width="1" />
+                <text x="43" y="54" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#1D5FD6">MEM</text>
+                <text x="43" y="67" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#595959">0–1</text>
+
+                <rect x="74" y="32" width="54" height="68" fill="#C87A0A" fill-opacity="0.10" stroke="#C87A0A" stroke-width="1" />
+                <text x="101" y="54" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#C87A0A">VXM</text>
+                <text x="101" y="67" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#595959">2–3</text>
+
+                <rect x="132" y="32" width="88" height="68" fill="#0F8A5F" fill-opacity="0.10" stroke="#0F8A5F" stroke-width="1" />
+                <text x="176" y="54" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#0F8A5F">MXM</text>
+                <text x="176" y="67" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#595959">4–7 (W)</text>
+
+                <rect x="224" y="32" width="112" height="68" fill="#7B3FE4" fill-opacity="0.10" stroke="#7B3FE4" stroke-width="1" />
+                <text x="280" y="54" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#7B3FE4">SXM</text>
+                <text x="280" y="67" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#595959">8–11 (CENTER)</text>
+
+                <rect x="340" y="32" width="88" height="68" fill="#0F8A5F" fill-opacity="0.10" stroke="#0F8A5F" stroke-width="1" />
+                <text x="384" y="54" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#0F8A5F">MXM</text>
+                <text x="384" y="67" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#595959">12–15 (E)</text>
+
+                <rect x="432" y="32" width="54" height="68" fill="#C87A0A" fill-opacity="0.10" stroke="#C87A0A" stroke-width="1" />
+                <text x="459" y="54" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#C87A0A">VXM</text>
+                <text x="459" y="67" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#595959">16–17</text>
+
+                <rect x="490" y="32" width="54" height="68" fill="#1D5FD6" fill-opacity="0.10" stroke="#1D5FD6" stroke-width="1" />
+                <text x="517" y="54" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" fill="#1D5FD6">MEM</text>
+                <text x="517" y="67" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#595959">18–19</text>
+
+                <!-- Horizontal Stream Conveyor Overlay -->
+                <line x1="26" y1="84" x2="530" y2="84" stroke="#282828" stroke-width="1.25" stroke-dasharray="4 3" />
+                <polygon points="534,84 527,80.5 527,87.5" fill="#282828" />
+                <polygon points="22,84 29,80.5 29,87.5" fill="#282828" />
+                <rect x="196" y="76" width="168" height="15" fill="#FFFFFF" stroke="#D4D4D4" stroke-width="1" />
+                <text x="280" y="86.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="8.5" font-weight="600" fill="#282828">E ↔ W STREAM REGISTERS (S00–S31)</text>
+
+                <!-- South ICU strip -->
+                <rect x="16" y="107" width="528" height="17" fill="#D63B2F" fill-opacity="0.12" stroke="#D63B2F" stroke-width="1" />
+                <text x="280" y="119" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#D63B2F" letter-spacing="0.05em">SOUTH ICU · STATIC VLIW INSTRUCTION WAVE (↑)</text>
+              </svg>
+            </figure>
+
+            <ul class="node-list">
+              <li class="node-row node-row--mem">
+                <span class="node-badge mono">MEM</span>
+                <div class="node-copy">
+                  <div class="node-title-line">
+                    <strong>On-Chip SRAM Slices</strong>
+                    <span class="node-spec mono">~230 MB/die · 80–150 TB/s</span>
+                  </div>
+                  <p>Distributed scratchpad banks with 320-lane wide access and zero hardware cache tags.</p>
+                </div>
+              </li>
+              <li class="node-row node-row--mxm">
+                <span class="node-badge mono">MXM</span>
+                <div class="node-copy">
+                  <div class="node-title-line">
+                    <strong>Matrix Execution Modules</strong>
+                    <span class="node-spec mono">Systolic 2D GEMM</span>
+                  </div>
+                  <p>Systolic dot-product arrays fed directly from horizontal stream registers.</p>
+                </div>
+              </li>
+              <li class="node-row node-row--vxm">
+                <span class="node-badge mono">VXM</span>
+                <div class="node-copy">
+                  <div class="node-title-line">
+                    <strong>Vector Execution Modules</strong>
+                    <span class="node-spec mono">320-Lane SIMD ALU</span>
+                  </div>
+                  <p>SIMD vector ALUs for RMSNorm, RoPE, Softmax, activations, and pointwise math.</p>
+                </div>
+              </li>
+              <li class="node-row node-row--sxm">
+                <span class="node-badge mono">SXM</span>
+                <div class="node-copy">
+                  <div class="node-title-line">
+                    <strong>Switch Execution Modules</strong>
+                    <span class="node-spec mono">Permute &amp; U-Turn</span>
+                  </div>
+                  <p>Programmable lane permutation, transpose, vector rotation, and East↔West U-turn fabric.</p>
+                </div>
+              </li>
+              <li class="node-row node-row--icu">
+                <span class="node-badge mono">ICU</span>
+                <div class="node-copy">
+                  <div class="node-title-line">
+                    <strong>Instruction Control Units</strong>
+                    <span class="node-spec mono">0% Runtime Arbitration</span>
+                  </div>
+                  <p>North/South static VLIW dispatch strips propagating instruction waves orthogonally across columns.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="arch-col arch-col--memory">
+            <h3 class="sub-heading">Compiler-Managed Memory Hierarchy</h3>
+
+            <div class="mem-ladder" role="list" aria-label="Groq LPU compiler-managed memory tiers">
+              <article class="tier-item tier-item--t0" role="listitem">
+                <div class="tier-head">
+                  <strong>Tier 0 — Architectural Stream Registers</strong>
+                  <span class="tier-stat mono">S00–S31 · 320 lanes</span>
+                </div>
+                <p>
+                  Direct producer-consumer conveyor belts chaining <code>MEM → MXM → VXM → SXM</code> across slices with zero SRAM writeback.
+                </p>
+              </article>
+
+              <article class="tier-item tier-item--t1" role="listitem">
+                <div class="tier-head">
+                  <strong>Tier 1 — Distributed On-Chip SRAM (MEM)</strong>
+                  <span class="tier-stat mono">~230 MB/chip · 80–150 TB/s</span>
+                </div>
+                <p>
+                  Software-managed scratchpad interleaved beside compute; eliminates hardware L1/L2/L3 caches, tag lookup latency, and HBM decode bottlenecks.
+                </p>
+              </article>
+
+              <article class="tier-item tier-item--t2" role="listitem">
+                <div class="tier-head">
+                  <strong>Tier 2 — Switchless C2C Rack Pool</strong>
+                  <span class="tier-stat mono">HAC-synced · 5 clk hop</span>
+                </div>
+                <p>
+                  Multiple LPUs linked over deterministic Chip-to-Chip rings via Hardware Aligned Counters, pooling SRAM across a rack with zero switch arbitration.
+                </p>
+              </article>
+
+              <div class="tier-cold">
+                <strong>Cold path only — Host DRAM / PCIe:</strong> loads model weights before execution begins, never touched in the autoregressive decode hot path.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="panel-citation" aria-label="Architecture section sources">
+          Sources: Abts et al. (ISCA 2020) <a class="cite-link" href="#ref-2">[2]</a>
+          &middot; Abts et al. (ISCA 2022) <a class="cite-link" href="#ref-3">[3]</a>
+          &middot; NVIDIA Groq 3 LPX Blog (2026) <a class="cite-link" href="#ref-4">[4]</a>
+        </p>
+      </section>
+
+      <!-- STATIC COMPILER SCHEDULE -->
+      <section class="section section--compiler" aria-labelledby="compiler-panel-title">
+        <div class="section-header">
+          <div class="section-heading">
+            <h2 id="compiler-panel-title">Static Compiler Schedule</h2>
+            <p class="section-sub">Click any scheduled block to inspect slice allocation and jump the die clock.</p>
+          </div>
+          <div class="section-actions">
+            <div class="legend" aria-label="Functional Unit Color Key">
+              <span class="legend-item"><span class="swatch swatch--mem" aria-hidden="true"></span>MEM</span>
+              <span class="legend-item"><span class="swatch swatch--vxm" aria-hidden="true"></span>VXM</span>
+              <span class="legend-item"><span class="swatch swatch--mxm" aria-hidden="true"></span>MXM</span>
+              <span class="legend-item"><span class="swatch swatch--sxm" aria-hidden="true"></span>SXM</span>
+              <span class="legend-item"><span class="swatch swatch--icu" aria-hidden="true"></span>ICU</span>
+            </div>
+            <button type="button" id="btn-export-p1-png" class="btn btn--sm" aria-label="Export Compiler canvas as PNG">Export PNG</button>
+          </div>
+        </div>
+
+        <div class="toolbar" aria-label="Compiler Stage and Overlay Controls">
+          <div class="btn-group" role="group" aria-label="Compilation stage">
+            <button type="button" id="btn-stage-dag" class="btn" aria-pressed="false">Stage 1: Input DAG</button>
+            <button type="button" id="btn-stage-pack" class="btn" aria-pressed="false">Stage 2: Animate Packing</button>
+            <button type="button" id="btn-stage-packed" class="btn active" aria-pressed="true">Compiled Schedule</button>
+          </div>
+
+          <div class="toggle-row">
+            <label class="check-label" for="chk-stream-chain">
+              <input type="checkbox" id="chk-stream-chain" checked />
+              <span>Stream Chaining &amp; U-Turns</span>
+            </label>
+            <label class="check-label" for="chk-power-envelope">
+              <input type="checkbox" id="chk-power-envelope" checked />
+              <span>PEP/CPS di/dt Envelope</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="canvas-stage canvas-stage--compiler">
+          <canvas
+            id="compiler-canvas"
+            aria-label="2D Spatio-Temporal Compiler Rearrangement and Tetris Packing Schedule"
+          ></canvas>
+        </div>
+
+        <div class="selection-bar">
+          <span class="selection-label">Selection:</span>
+          <div id="compiler-selection-readout" class="selection-readout mono" aria-live="polite">
+            Click any compiled block in the space-time grid to inspect slice allocation, stream routing, and jump the LPU die to its start cycle.
+          </div>
+        </div>
+
+        <p class="panel-citation" aria-label="Compiler section sources">
+          Sources: Abts et al. (ISCA 2020) <a class="cite-link" href="#ref-2">[2]</a>
+          &middot; Groq LPU Explained <a class="cite-link" href="#ref-1">[1]</a>
+          &middot; NVIDIA Groq 3 LPX Blog (2026 &mdash; PEP/CPS) <a class="cite-link" href="#ref-4">[4]</a>
+        </p>
+      </section>
+
+      <!-- LPU DIE & C2C RING SIMULATOR -->
+      <section class="section section--lpu" aria-labelledby="lpu-panel-title">
+        <div class="section-header">
+          <div class="section-heading">
+            <h2 id="lpu-panel-title">LPU Die &amp; C2C Ring Simulator</h2>
+            <p class="section-sub">Orthogonal East/West data streams intersecting North/South ICU instruction waves.</p>
+          </div>
+          <div class="section-actions">
+            <div class="legend" aria-label="Functional Unit Legend">
+              <span class="legend-item"><span class="swatch swatch--mem" aria-hidden="true"></span>MEM</span>
+              <span class="legend-item"><span class="swatch swatch--mxm" aria-hidden="true"></span>MXM</span>
+              <span class="legend-item"><span class="swatch swatch--vxm" aria-hidden="true"></span>VXM</span>
+              <span class="legend-item"><span class="swatch swatch--sxm" aria-hidden="true"></span>SXM</span>
+              <span class="legend-item"><span class="swatch swatch--icu" aria-hidden="true"></span>ICU</span>
+            </div>
+            <button type="button" id="btn-export-p2-png" class="btn btn--sm" aria-label="Export LPU Simulator canvas as PNG">Export PNG</button>
+          </div>
+        </div>
+
+        <div class="toolbar toolbar--lpu" aria-label="LPU Simulator Mode and Clock Controls">
+          <div class="btn-group" role="group" aria-label="Hardware scope">
+            <button type="button" id="btn-mode-single" class="btn active" aria-pressed="true">Single LPU Die</button>
+            <button type="button" id="btn-mode-ring" class="btn" aria-pressed="false">4-Chip C2C Ring</button>
+          </div>
+
+          <div class="transport-actions">
+            <button type="button" id="btn-play-pause" class="btn btn--primary" aria-label="Play or pause cycle simulation">Pause</button>
+            <button type="button" id="btn-step-clk" class="btn" aria-label="Advance simulation by one clock cycle">+1 clk</button>
+            <button type="button" id="btn-reset-clk" class="btn" aria-label="Reset clock cycle to zero">Reset</button>
+          </div>
+
+          <div class="scrubber-wrap">
+            <label class="scrubber-label" for="cycle-scrubber">Clock</label>
+            <input
+              type="range"
+              id="cycle-scrubber"
+              min="0"
+              max="64"
+              value="0"
+              step="1"
+              aria-label="Deterministic clock cycle scrubber from 0 to 64"
+            />
+            <span id="cycle-scrubber-val" class="mono scrubber-val">T = 00 / 64</span>
+          </div>
+        </div>
+
+        <div class="telemetry-strip" aria-label="Live Hardware Telemetry">
+          <div class="metric-cell">
+            <span class="metric-label">Cycle Clock</span>
+            <div id="readout-cycle" class="metric-value mono">T = 00 / 64</div>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Active Streams</span>
+            <div id="readout-streams" class="metric-value metric-value--mem mono">IDLE</div>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">On-Chip SRAM BW</span>
+            <div id="readout-sram-bw" class="metric-value metric-value--mxm mono">0.0 TB/s</div>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Arbitration Overhead</span>
+            <div id="readout-overhead" class="metric-value mono">0%</div>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Execution Jitter</span>
+            <div id="readout-jitter" class="metric-value metric-value--icu mono">0.00 ns</div>
+          </div>
+        </div>
+
+        <div class="canvas-stage canvas-stage--lpu">
+          <canvas
+            id="lpu-canvas"
+            aria-label="Groq LPU Inverted Tile Layout and Plesiosynchronous Rack Visualizer"
+          ></canvas>
+        </div>
+
+        <p class="panel-citation" aria-label="Simulator section sources">
+          Sources: Abts et al. (ISCA 2020 &mdash; Inverted Tile &amp; E/W Streams) <a class="cite-link" href="#ref-2">[2]</a>
+          &middot; Abts et al. (ISCA 2022 &mdash; HAC &amp; C2C) <a class="cite-link" href="#ref-3">[3]</a>
+        </p>
+      </section>
+
+      <!-- SLIDE GRAPHICS & EXPORT -->
+      <section id="panel-slides" class="section section--slides" aria-labelledby="panel-slides-title">
+        <div class="section-header">
+          <div class="section-heading">
+            <h2 id="panel-slides-title">Slide Graphics &amp; Export</h2>
+            <p class="section-sub">16:9 vector SVG and high-resolution PNG exports for presentation slides and live panels.</p>
+          </div>
+        </div>
+
+        <div class="toolbar toolbar--slides" aria-label="Slide Graphics Export Settings">
+          <label class="select-wrap" for="export-bg-select">
+            <span>Background</span>
+            <select id="export-bg-select" class="hairline-select" aria-label="Export background">
+              <option value="white" selected>Slide White (#FFFFFF)</option>
+              <option value="paper">Paper (#F7F7F5)</option>
+              <option value="transparent">Transparent</option>
+            </select>
+          </label>
+
+          <label class="select-wrap" for="export-scale-select">
+            <span>PNG Scale</span>
+            <select id="export-scale-select" class="hairline-select" aria-label="PNG export resolution">
+              <option value="2" selected>2× HD (1920×1080)</option>
+              <option value="3">3× UHD (2880×1620)</option>
+            </select>
+          </label>
+
+          <div class="transport-actions">
+            <button type="button" id="btn-export-all-svg" class="btn">Download All SVGs</button>
+            <button type="button" id="btn-export-all-png" class="btn btn--primary">Download All PNGs</button>
+          </div>
+
+          <span id="export-status" class="export-status mono" aria-live="polite">
+            Ready · 10 slide graphics + 3 live panels
+          </span>
+        </div>
+
+        <div id="slide-graphics-grid" class="slide-graphics-grid" aria-label="Presentation Slide Graphics Gallery"></div>
+
+        <p class="panel-citation" aria-label="Slide graphics sources">
+          All 10 exportable figures embed source citations from <a class="cite-link" href="#ref-1">[1]</a>&ndash;<a class="cite-link" href="#ref-4">[4]</a> below
+          &middot; <a class="cite-link" href="#references">Jump to References &darr;</a>
+        </p>
+      </section>
+
+      <!-- ARCHITECTURAL NOTES -->
+      <section class="section section--notes" aria-labelledby="notes-title">
+        <div class="section-header">
+          <div class="section-heading">
+            <h2 id="notes-title">Architectural Notes</h2>
+          </div>
+        </div>
+
+        <div class="notes-grid">
+          <article class="note-item">
+            <h3>Software-First Determinism</h3>
+            <p>
+              Moving scheduling out of silicon—removing warp arbiters, hardware caches, and reorder buffers—into the static compiler eliminates execution jitter entirely. Because every functional slice's activity is known at every clock cycle before execution begins, the compiler also shapes power delivery ahead of time using Preemptive Power (PEP) ramp-up leads and Clock Period Synthesis (CPS) smoothing to tame <code>di/dt</code> droop.
+            </p>
+            <p class="note-cite">
+              <a class="cite-link" href="#ref-1">[1]</a> Groq Blog &middot; <a class="cite-link" href="#ref-2">[2]</a> ISCA 2020 &middot; <a class="cite-link" href="#ref-4">[4]</a> NVIDIA 2026 (PEP/CPS)
+            </p>
+          </article>
+
+          <article class="note-item">
+            <h3>The Inverted Tile Layout</h3>
+            <p>
+              Rather than stamping out replicated self-contained cores, the LPU organizes the die into 20 symmetric vertical functional slices (<code>MEM | VXM | MXM | SXM | MXM | VXM | MEM</code>). Data flows horizontally East/West along architectural Stream Registers while North/South Instruction Control Units (ICUs) drop instruction waves vertically—intersecting each tensor at the exact target tile like a programmable assembly line.
+            </p>
+            <p class="note-cite">
+              <a class="cite-link" href="#ref-2">[2]</a> Abts et al., ISCA 2020
+            </p>
+          </article>
+
+          <article class="note-item">
+            <h3>On-Chip SRAM &amp; Plesiosynchronous C2C</h3>
+            <p>
+              Interleaving hundreds of megabytes of ultra-wide on-chip SRAM directly beside compute delivers 80–150 TB/s of internal bandwidth, breaking the LLM autoregressive decode memory wall without external HBM stalls. Across racks, switchless Chip-to-Chip (C2C) links synchronized by Hardware Aligned Counters (HAC) turn an entire cluster into one cycle-exact plesiosynchronous computer with zero router arbitration.
+            </p>
+            <p class="note-cite">
+              <a class="cite-link" href="#ref-2">[2]</a> ISCA 2020 &middot; <a class="cite-link" href="#ref-3">[3]</a> ISCA 2022 (HAC) &middot; <a class="cite-link" href="#ref-4">[4]</a> NVIDIA 2026
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- REFERENCES -->
+      <section id="references" class="section section--refs" aria-labelledby="references-title">
+        <div class="section-header">
+          <div class="section-heading">
+            <h2 id="references-title">References</h2>
+          </div>
+        </div>
+        <ol class="ref-list">
+          <li id="ref-1" class="ref-item">
+            <span class="ref-num mono">[1]</span>
+            <div class="ref-body">
+              Groq. <em>&ldquo;The Groq LPU Explained.&rdquo;</em>
+              <a class="ref-url mono" href="https://groq.com/blog/the-groq-lpu-explained" target="_blank" rel="noopener noreferrer">https://groq.com/blog/the-groq-lpu-explained</a>
+            </div>
+          </li>
+          <li id="ref-2" class="ref-item">
+            <span class="ref-num mono">[2]</span>
+            <div class="ref-body">
+              Abts, D., et al. <em>&ldquo;Think Fast: A Tensor Streaming Processor (TSP) for Accelerating Deep Learning Workloads.&rdquo;</em> <strong>ISCA 2020</strong> (Foundational single-chip architecture).
+            </div>
+          </li>
+          <li id="ref-3" class="ref-item">
+            <span class="ref-num mono">[3]</span>
+            <div class="ref-body">
+              Abts, D., et al. <em>&ldquo;A Software-Defined Tensor Streaming Multiprocessor for Large-Scale Machine Learning.&rdquo;</em> <strong>ISCA 2022</strong> (Multi-chip Dragonfly topology &amp; plesiosynchronous HAC scaling).
+            </div>
+          </li>
+          <li id="ref-4" class="ref-item">
+            <span class="ref-num mono">[4]</span>
+            <div class="ref-body">
+              NVIDIA Technical Blog (2026). <em>&ldquo;Inside NVIDIA Groq 3 LPX: The Low-Latency Inference Accelerator for the NVIDIA Vera Rubin Platform.&rdquo;</em>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- FEATURED DARK-SLATE SPATIAL DATAFLOW PIPELINE DIAGRAM -->
+      <section id="panel-dark-diagram" class="section page-section" aria-labelledby="dark-diagram-title">
+        <div class="section-header">
+          <div class="section-heading">
+            <h2 id="dark-diagram-title">Spatial Dataflow Pipeline (Dark Slide Graphic)</h2>
+            <p class="section-sub">
+              16:9 dark-slate schematic showing 7 vertical functional columns, glowing East/West stream tracks, and highlighted MEM &rarr; MXM &rarr; SXM &rarr; VXM &rarr; MEM dataflow.
+            </p>
+          </div>
+          <div class="section-actions">
+            <div class="btn-group" role="group" aria-label="Export dark spatial dataflow diagram">
+              <button type="button" id="btn-export-dark-svg" class="btn btn--sm" aria-label="Export dark spatial dataflow diagram as SVG">Export SVG</button>
+              <button type="button" id="btn-export-dark-png" class="btn btn--sm" aria-label="Export dark spatial dataflow diagram as PNG">Export PNG</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="dark-diagram-preview" class="dark-diagram-preview" aria-label="Dark-slate Groq LPU spatial dataflow pipeline vector graphic"></div>
+
+        <p class="panel-citation" aria-label="Dark diagram sources">
+          Sources: Abts et al. (ISCA 2020) <a class="cite-link" href="#ref-2">[2]</a>
+          &middot; Groq LPU Explained <a class="cite-link" href="#ref-1">[1]</a>
+        </p>
+      </section>
+
+      <!-- END-TO-END LPU SYSTEM ARCHITECTURE DIAGRAM -->
+      <section id="panel-system-diagram" class="section page-section" aria-labelledby="system-diagram-title">
+        <div class="section-header">
+          <div class="section-heading">
+            <h2 id="system-diagram-title">End-to-End LPU System Architecture</h2>
+            <p class="section-sub">
+              Flat-vector multi-chip system schematic: Host CPU, PCIe Gen4/Gen5 DMA, dual 20-slice LPU nodes, and switchless C2C Dragonfly links.
+            </p>
+          </div>
+          <div class="section-actions">
+            <div class="btn-group" role="group" aria-label="Export end-to-end LPU system architecture diagram">
+              <button type="button" id="btn-export-system-svg" class="btn btn--sm" aria-label="Export end-to-end LPU system architecture as SVG">Export SVG</button>
+              <button type="button" id="btn-export-system-png" class="btn btn--sm" aria-label="Export end-to-end LPU system architecture as PNG">Export PNG</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="system-diagram-preview" class="system-diagram-preview" aria-label="End-to-end Groq LPU multi-chip system architecture vector graphic"></div>
+
+        <p class="panel-citation" aria-label="System diagram sources">
+          Sources: Abts et al. (ISCA 2020) <a class="cite-link" href="#ref-2">[2]</a>
+          &middot; Abts et al. (ISCA 2022) <a class="cite-link" href="#ref-3">[3]</a>
+          &middot; NVIDIA Groq 3 LPX Blog (2026) <a class="cite-link" href="#ref-4">[4]</a>
+        </p>
+      </section>
+
+      <!-- THREE-TIER DRAGONFLY SCALING HIERARCHY DIAGRAM -->
+      <section id="panel-dragonfly-diagram" class="section page-section" aria-labelledby="dragonfly-diagram-title">
+        <div class="section-header">
+          <div class="section-heading">
+            <h2 id="dragonfly-diagram-title">Three-Tier Dragonfly Scaling Hierarchy</h2>
+            <p class="section-sub">
+              2&times;2 orthogonal Dragonfly topology: Tier 0 single LPU inset, Tier 1 all-to-all local boards, Tier 2 switchless global C2C, and 3-hop deterministic path.
+            </p>
+          </div>
+          <div class="section-actions">
+            <div class="btn-group" role="group" aria-label="Export three-tier Dragonfly scaling hierarchy diagram">
+              <button type="button" id="btn-export-dragonfly-svg" class="btn btn--sm" aria-label="Export three-tier Dragonfly scaling hierarchy as SVG">Export SVG</button>
+              <button type="button" id="btn-export-dragonfly-png" class="btn btn--sm" aria-label="Export three-tier Dragonfly scaling hierarchy as PNG">Export PNG</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="dragonfly-diagram-preview" class="system-diagram-preview" aria-label="Three-tier Groq LPU Dragonfly scaling hierarchy vector graphic"></div>
+
+        <p class="panel-citation" aria-label="Dragonfly diagram sources">
+          Sources: Abts et al. (ISCA 2022) <a class="cite-link" href="#ref-3">[3]</a>
+          &middot; NVIDIA Groq 3 LPX Blog (2026) <a class="cite-link" href="#ref-4">[4]</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <a href="../index.html">Return to Projects</a>
+      <span aria-hidden="true">/</span>
+      <a href="/">Return to Home</a>
+    </footer>
+  </div>
+
+  <script src="compiler.js"></script>
+  <script src="lpu_sim.js"></script>
+  <script src="slides_export.js"></script>
+</body>
+</html>

@@ -258,6 +258,56 @@ h1 {
   margin-top: 1.25rem;
 }
 
+/* Projects list with image height matched to text block */
+.projects-section {
+  text-align: left;
+  padding: 2rem 0 2.5rem;
+}
+
+.projects-section h1 {
+  margin: 0 0 1.75rem 0;
+}
+
+.projects-list {
+  display: grid;
+  gap: 2.25rem;
+  margin-bottom: 2rem;
+}
+
+.project-item {
+  display: grid;
+  grid-template-columns: 1fr minmax(220px, 280px);
+  gap: 3rem;
+  align-items: stretch;
+}
+
+.project-item .text h2 {
+  margin: 0 0 8px 0;
+  font-size: 1.25rem;
+}
+
+.project-item .text p {
+  margin: 0 0 10px 0;
+}
+
+.project-item .text p:last-child {
+  margin-bottom: 0;
+}
+
+.project-item .media {
+  position: relative;
+  min-height: 0;
+}
+
+.project-item .media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
 /* Footer */
 .site-footer {
   max-width: 960px;
@@ -294,5 +344,20 @@ email {
   .news-item {
     grid-template-columns: 1fr;
     gap: 0.4rem;
+  }
+
+  .project-item {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .project-item .media {
+    position: static;
+  }
+
+  .project-item .media img {
+    position: static;
+    width: 100%;
+    height: auto;
   }
 }

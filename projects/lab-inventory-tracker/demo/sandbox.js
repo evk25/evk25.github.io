@@ -1007,6 +1007,7 @@
             <span>${journalOpen ? "&#9650;" : "&#9660;"}</span>
           </button>
           <div class="lit-footer-actions">
+            <a href="/projects/lab-inventory-tracker/" class="btn btn-sm">&larr; Project Page</a>
             <button type="button" id="lit-mute-btn" class="btn btn-sm">${
               soundMuted ? "SFX: Off" : "SFX: On"
             }</button>

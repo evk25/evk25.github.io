@@ -69,20 +69,27 @@
                     <span class="lit-meta-tag">Open-Core</span>
                 </div>
                 <div class="lit-hero-actions">
-                    <a class="lit-cta-btn primary" href="#demo">Try Interactive Demo &darr;</a>
+                    <a class="lit-cta-btn primary" href="/lab-inventory-tracker/">Try Interactive Demo &#8599;</a>
                     <a class="lit-cta-btn" href="https://github.com/evk25/lab-inventory-tracker" target="_blank" rel="noopener noreferrer">View Source on GitHub</a>
                     <a class="lit-cta-btn" href="#pilot">Request a Lab / Team Pilot</a>
                 </div>
             </section>
 
-            <!-- 2. Interactive Kiosk Sandbox -->
+            <!-- 2. Interactive Kiosk Preview Still + Link -->
             <section class="lit-demo-section" id="demo">
                 <p class="lit-demo-prompt">
-                    Try it unguided: search for a part, drag it into a Project or Subteam bucket, or click Details to locate its shelf bin.
+                    Try it unguided in the standalone browser kiosk: search for a part, drag it into a Project or Subteam bucket, or click Details to locate its shelf bin.
                 </p>
-                <div id="lit-sandbox-root" class="lit-sandbox">
-                    <div style="padding:24px;text-align:center;color:#475569;font-size:0.9rem;">
-                        Loading interactive kiosk sandbox...
+                <div class="lit-preview-card">
+                    <a href="/lab-inventory-tracker/" class="lit-preview-img-link" aria-label="Launch Interactive Lab Inventory Kiosk Demo">
+                        <img src="cover.svg" alt="Lab Inventory Tracker Shelf Kiosk Preview" class="lit-preview-img" />
+                    </a>
+                    <div class="lit-preview-bar">
+                        <div class="lit-preview-meta">
+                            <strong>Interactive Shelf Kiosk Sandbox</strong>
+                            <span>Runs fully client-side in your browser with sample robotics and FRC hardware.</span>
+                        </div>
+                        <a class="lit-cta-btn primary" href="/lab-inventory-tracker/">Launch Live Kiosk Demo &#8599;</a>
                     </div>
                 </div>
             </section>
@@ -154,7 +161,7 @@
                     </div>
                 </div>
                 <p>
-                    Those sessions directly drove four changes visible in the sandbox above: full-card gray-out states when stock hits zero (preventing wasted drag attempts), cumulative OR tag filtering so users can browse related hardware together, color-coded project buckets for peripheral recognition, and immediate visual plus Web Audio drop confirmation.
+                    Those sessions directly drove four changes visible in the live kiosk demo: full-card gray-out states when stock hits zero (preventing wasted drag attempts), cumulative OR tag filtering so users can browse related hardware together, color-coded project buckets for peripheral recognition, and immediate visual plus audio drop confirmation.
                 </p>
             </section>
 
@@ -175,8 +182,6 @@
             </div>
         </article>
     </main>
-
-    <script src="sandbox.js" defer></script>
 </body>
 
 </html>

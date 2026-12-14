@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260" width="420" height="260" role="img" aria-label="Lab Inventory Tracker Deployed Kiosk Preview">
+  <rect x="2" y="2" width="416" height="256" rx="8" fill="#f4f6f8" stroke="#d8dee6" stroke-width="2"/>
+  <!-- Search row -->
+  <rect x="3" y="3" width="414" height="38" fill="#ffffff"/>
+  <line x1="3" y1="41" x2="417" y2="41" stroke="#d8dee6" stroke-width="1"/>
+  <rect x="12" y="10" width="232" height="24" rx="6" fill="#ffffff" stroke="#d8dee6" stroke-width="1"/>
+  <text x="20" y="25" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="9.5" fill="#5b6472">Search spare inventory by part, tag, or bin...</text>
+  <rect x="252" y="10" width="154" height="24" rx="12" fill="#2563eb"/>
+  <text x="329" y="25" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#ffffff">View Project / Return Items</text>
+
+  <!-- TagFilterBar row -->
+  <rect x="3" y="42" width="414" height="32" fill="#ffffff"/>
+  <line x1="3" y1="74" x2="417" y2="74" stroke="#d8dee6" stroke-width="1"/>
+  <rect x="10" y="48" width="38" height="20" rx="10" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="29" y="61" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="9" font-weight="600" fill="#1d4ed8">All</text>
+  <rect x="54" y="48" width="66" height="20" rx="10" fill="#fffbeb" stroke="#fde68a"/>
+  <text x="87" y="61" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="9" font-weight="600" fill="#b45309">★ Freq. (9)</text>
+  <rect x="126" y="48" width="66" height="20" rx="10" fill="#f8fafc" stroke="#d8dee6"/>
+  <text x="159" y="61" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="9" font-weight="600" fill="#5b6472">Propulsion</text>
+  <rect x="198" y="48" width="54" height="20" rx="10" fill="#f8fafc" stroke="#d8dee6"/>
+  <text x="225" y="61" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="9" font-weight="600" fill="#5b6472">Motors</text>
+  <rect x="258" y="48" width="60" height="20" rx="10" fill="#f8fafc" stroke="#d8dee6"/>
+  <text x="288" y="61" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="9" font-weight="600" fill="#5b6472">Avionics</text>
+  <rect x="324" y="48" width="36" height="20" rx="10" fill="#f8fafc" stroke="#d8dee6"/>
+  <text x="342" y="61" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="9" font-weight="600" fill="#5b6472">...</text>
+  <rect x="366" y="48" width="44" height="20" rx="10" fill="#000000"/>
+  <text x="388" y="61" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="9" font-weight="600" fill="#ffffff">Debug</text>
+
+  <!-- Left Pane -->
+  <rect x="3" y="75" width="248" height="182" fill="#ffffff"/>
+  <line x1="251" y1="75" x2="251" y2="257" stroke="#d8dee6" stroke-width="1"/>
+  <rect x="3" y="75" width="247" height="26" fill="#f8fafc"/>
+  <line x1="3" y1="101" x2="251" y2="101" stroke="#d8dee6" stroke-width="1"/>
+  <text x="12" y="92" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#111827">Results (14 unique, 56 total)</text>
+  <rect x="184" y="80" width="58" height="16" rx="8" fill="#2563eb"/>
+  <text x="213" y="91" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="8" font-weight="700" fill="#ffffff">All Stock</text>
+
+  <!-- Row 1 -->
+  <rect x="10" y="109" width="234" height="36" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1"/>
+  <text x="18" y="131" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#111827">★ T-Motor F60 Pro IV</text>
+  <rect x="150" y="118" width="38" height="18" rx="4" fill="#ffffff" stroke="#d8dee6"/>
+  <text x="169" y="130" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="8" font-weight="600" fill="#111827">Details</text>
+  <rect x="220" y="109" width="24" height="36" rx="0" fill="#2563eb"/>
+  <text x="232" y="131" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">×</text>
+
+  <!-- Row 2 -->
+  <rect x="10" y="152" width="234" height="36" rx="6" fill="#ffffff" stroke="#d8dee6" stroke-width="1"/>
+  <text x="18" y="174" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#111827">★ REV NEO Vortex Motor</text>
+  <rect x="148" y="162" width="34" height="16" rx="8" fill="#f8fafc" stroke="#d8dee6"/>
+  <text x="165" y="173" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="8" font-weight="600" fill="#5b6472">Qty: 2</text>
+  <rect x="220" y="152" width="24" height="36" fill="#f8fafc" stroke="#d8dee6"/>
+  <text x="232" y="174" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#5b6472">+</text>
+
+  <!-- Row 3 (Out of stock) -->
+  <rect x="10" y="195" width="234" height="36" rx="6" fill="#e5e7eb" stroke="#d8dee6" stroke-width="1"/>
+  <text x="18" y="217" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#6b7280">60A 4-in-1 ESC Stack</text>
+  <rect x="148" y="205" width="34" height="16" rx="8" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="165" y="216" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="8" font-weight="600" fill="#dc2626">Qty: 0</text>
+  <rect x="220" y="195" width="24" height="36" fill="#d1d5db"/>
+  <text x="232" y="217" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#6b7280">+</text>
+
+  <!-- Right Pane -->
+  <rect x="252" y="75" width="165" height="182" fill="#ffffff"/>
+  <rect x="252" y="75" width="165" height="26" fill="#f8fafc"/>
+  <line x1="252" y1="101" x2="417" y2="101" stroke="#d8dee6" stroke-width="1"/>
+  <text x="260" y="92" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#111827">Projects</text>
+  <rect x="336" y="80" width="74" height="16" rx="8" fill="#2563eb"/>
+  <text x="373" y="91" text-anchor="middle" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="8" font-weight="700" fill="#ffffff">+ Quick Create</text>
+
+  <!-- Tinted Kiosk Project Cards -->
+  <rect x="260" y="109" width="149" height="40" rx="8" fill="rgba(37,99,235,0.25)" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="270" y="133" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Eagle Rev A Build</text>
+
+  <rect x="260" y="156" width="149" height="40" rx="8" fill="rgba(5,150,105,0.25)" stroke="#059669" stroke-width="1.5"/>
+  <text x="270" y="180" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Flight Test Kit</text>
+
+  <rect x="260" y="203" width="149" height="40" rx="8" fill="rgba(217,119,6,0.25)" stroke="#d97706" stroke-width="1.5"/>
+  <text x="270" y="227" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Drivetrain Prototype</text>
+</svg>

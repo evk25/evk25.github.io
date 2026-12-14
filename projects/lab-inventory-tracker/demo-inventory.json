@@ -1,0 +1,330 @@
+{
+  "storage_units": [
+    {
+      "id": "unit-rack-a",
+      "name": "Rack A: Propulsion",
+      "zone": "North Wall",
+      "map_x": 8,
+      "map_y": 12,
+      "width": 38,
+      "height": 26,
+      "shelves": ["Shelf 1 (Top)", "Shelf 2 (Mid)", "Shelf 3 (Low)"]
+    },
+    {
+      "id": "unit-cab-b",
+      "name": "Cabinet B: Avionics & Vision",
+      "zone": "ESD Bench",
+      "map_x": 54,
+      "map_y": 12,
+      "width": 38,
+      "height": 26,
+      "shelves": ["Drawer 1", "Drawer 2", "Drawer 3"]
+    },
+    {
+      "id": "unit-bay-c",
+      "name": "Bay C: Battery & Charging",
+      "zone": "Fireproof Corner",
+      "map_x": 8,
+      "map_y": 56,
+      "width": 38,
+      "height": 28,
+      "shelves": ["LiPo Safe 1", "LiPo Safe 2"]
+    },
+    {
+      "id": "unit-caddy-d",
+      "name": "Caddy D: Connectors & Hardware",
+      "zone": "Assembly Island",
+      "map_x": 54,
+      "map_y": 56,
+      "width": 38,
+      "height": 28,
+      "shelves": ["Tray 1", "Tray 2", "Tray 3"]
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-eagle",
+      "name": "Eagle Rev A Build",
+      "description": "High-speed autonomy quadrotor frame and avionics stack",
+      "color": "#2563eb"
+    },
+    {
+      "id": "proj-flight-kit",
+      "name": "Flight Test Kit",
+      "description": "Field case for flight trials, spare props, and trackside swaps",
+      "color": "#059669"
+    },
+    {
+      "id": "proj-drivetrain",
+      "name": "Drivetrain Prototype",
+      "description": "FRC swerve drive test chassis and CAN bus harness",
+      "color": "#d97706"
+    },
+    {
+      "id": "proj-bench",
+      "name": "Bench & Repairs",
+      "description": "Electrical bench rework, vision calibration, and test rigs",
+      "color": "#7c3aed"
+    }
+  ],
+  "items": [
+    {
+      "id": "item-f60-motor",
+      "name": "T-Motor F60 Pro IV 2550KV Motor",
+      "tags": ["Propulsion", "Motors"],
+      "frequent": true,
+      "specs": "2207 stator, 4S-6S LiPo, 5mm titanium shaft",
+      "quantity": 6,
+      "min_quantity": 4,
+      "unit_id": "unit-rack-a",
+      "shelf_index": 1,
+      "bin_slot": 1,
+      "home_location_label": "Rack A / Shelf 2 / Bin A2",
+      "supplier_name": "GetFPV",
+      "purchase_url": "https://www.getfpv.com/"
+    },
+    {
+      "id": "item-neo-vortex",
+      "name": "REV NEO Vortex Brushless Motor",
+      "tags": ["Propulsion", "Motors"],
+      "frequent": true,
+      "specs": "12V FRC legal, spline shaft, integrated encoder",
+      "quantity": 2,
+      "min_quantity": 3,
+      "unit_id": "unit-rack-a",
+      "shelf_index": 1,
+      "bin_slot": 2,
+      "home_location_label": "Rack A / Shelf 2 / Bin A3",
+      "supplier_name": "REV Robotics",
+      "purchase_url": "https://www.revrobotics.com/"
+    },
+    {
+      "id": "item-gemfan-51466",
+      "name": "Gemfan 51466 5\" Tri-Blade Props (Set of 4)",
+      "tags": ["Propulsion", "Propellers"],
+      "frequent": true,
+      "specs": "5.1x4.66 polycarbonate, CW/CCW matched pair",
+      "quantity": 14,
+      "min_quantity": 8,
+      "unit_id": "unit-rack-a",
+      "shelf_index": 0,
+      "bin_slot": 0,
+      "home_location_label": "Rack A / Shelf 1 / Bin A1",
+      "supplier_name": "RaceDayQuads",
+      "purchase_url": "https://www.racedayquads.com/"
+    },
+    {
+      "id": "item-hqprop-7x4",
+      "name": "HQProp 7x4x3 Glass-Nylon Props (4-Pack)",
+      "tags": ["Propulsion", "Propellers"],
+      "frequent": false,
+      "specs": "7-inch long-range, 5mm hub, reinforced nylon",
+      "quantity": 0,
+      "min_quantity": 4,
+      "unit_id": "unit-rack-a",
+      "shelf_index": 0,
+      "bin_slot": 3,
+      "home_location_label": "Rack A / Shelf 1 / Bin A4",
+      "supplier_name": "GetFPV",
+      "purchase_url": "https://www.getfpv.com/"
+    },
+    {
+      "id": "item-jetson-orin",
+      "name": "NVIDIA Jetson Orin NX 16GB + Carrier Board",
+      "tags": ["Avionics", "Perception"],
+      "frequent": true,
+      "specs": "100 TOPS, NVMe SSD slot, dual CSI camera ports",
+      "quantity": 2,
+      "min_quantity": 2,
+      "unit_id": "unit-cab-b",
+      "shelf_index": 0,
+      "bin_slot": 0,
+      "home_location_label": "Cabinet B / Drawer 1 / Bin B1",
+      "supplier_name": "Seeed Studio",
+      "purchase_url": "https://www.seeedstudio.com/"
+    },
+    {
+      "id": "item-pixhawk-6c",
+      "name": "Pixhawk 6C Mini Flight Controller",
+      "tags": ["Avionics"],
+      "frequent": false,
+      "specs": "STM32H743, redundant IMUs, PX4 / ArduPilot ready",
+      "quantity": 3,
+      "min_quantity": 2,
+      "unit_id": "unit-cab-b",
+      "shelf_index": 0,
+      "bin_slot": 1,
+      "home_location_label": "Cabinet B / Drawer 1 / Bin B2",
+      "supplier_name": "Holybro",
+      "purchase_url": "https://holybro.com/"
+    },
+    {
+      "id": "item-canivore",
+      "name": "CTRE CANivore USB-to-CAN FD Interface",
+      "tags": ["Avionics"],
+      "frequent": true,
+      "specs": "Isolated CAN FD bus for FRC swerve and sensors",
+      "quantity": 1,
+      "min_quantity": 2,
+      "unit_id": "unit-cab-b",
+      "shelf_index": 1,
+      "bin_slot": 0,
+      "home_location_label": "Cabinet B / Drawer 2 / Bin B3",
+      "supplier_name": "CTR Electronics",
+      "purchase_url": "https://store.ctr-electronics.com/"
+    },
+    {
+      "id": "item-esc-60a",
+      "name": "60A 4-in-1 BLHeli32 ESC Stack (30.5mm)",
+      "tags": ["Avionics", "Propulsion"],
+      "frequent": true,
+      "specs": "3-6S input, DShot1200 telemetry, current sensor",
+      "quantity": 0,
+      "min_quantity": 2,
+      "unit_id": "unit-cab-b",
+      "shelf_index": 1,
+      "bin_slot": 2,
+      "home_location_label": "Cabinet B / Drawer 2 / Bin B4",
+      "supplier_name": "Pyrodrone",
+      "purchase_url": "https://pyrodrone.com/"
+    },
+    {
+      "id": "item-lipo-6s",
+      "name": "6S 1500mAh 120C LiPo Battery Pack (XT60)",
+      "tags": ["Power & Batteries"],
+      "frequent": true,
+      "specs": "22.2V nominal, XT60 main lead, JST-XH balance",
+      "quantity": 8,
+      "min_quantity": 4,
+      "unit_id": "unit-bay-c",
+      "shelf_index": 0,
+      "bin_slot": 0,
+      "home_location_label": "Bay C / LiPo Safe 1 / Slot C1",
+      "supplier_name": "GetFPV",
+      "purchase_url": "https://www.getfpv.com/"
+    },
+    {
+      "id": "item-xt60-kit",
+      "name": "XT60 + 4mm Bullet Connector & Heatshrink Pack",
+      "tags": ["Power & Batteries", "Hardware"],
+      "frequent": true,
+      "specs": "10 pairs XT60, 20x 4mm gold bullets, 3:1 adhesive sleeve",
+      "quantity": 3,
+      "min_quantity": 5,
+      "unit_id": "unit-caddy-d",
+      "shelf_index": 2,
+      "bin_slot": 0,
+      "home_location_label": "Caddy D / Tray 3 / Bin D1",
+      "supplier_name": "DigiKey",
+      "purchase_url": "https://www.digikey.com/"
+    },
+    {
+      "id": "item-powerpole",
+      "name": "Anderson Powerpole 45A Kit (20-Pair)",
+      "tags": ["Power & Batteries", "Hardware"],
+      "frequent": false,
+      "specs": "10-14 AWG crimp contacts, red/black housings",
+      "quantity": 9,
+      "min_quantity": 4,
+      "unit_id": "unit-caddy-d",
+      "shelf_index": 2,
+      "bin_slot": 1,
+      "home_location_label": "Caddy D / Tray 3 / Bin D2",
+      "supplier_name": "AndyMark",
+      "purchase_url": "https://www.andymark.com/"
+    },
+    {
+      "id": "item-realsense-d435i",
+      "name": "Intel RealSense D435i Depth Camera",
+      "tags": ["Perception", "Cameras & Sensors"],
+      "frequent": true,
+      "specs": "Global shutter RGB-D + 6-DOF IMU, USB-C 3.1",
+      "quantity": 3,
+      "min_quantity": 2,
+      "unit_id": "unit-cab-b",
+      "shelf_index": 2,
+      "bin_slot": 0,
+      "home_location_label": "Cabinet B / Drawer 3 / Bin B5",
+      "supplier_name": "Intel RealSense",
+      "purchase_url": "https://store.intelrealsense.com/"
+    },
+    {
+      "id": "item-limelight-3g",
+      "name": "Limelight 3G Global-Shutter Vision Camera",
+      "tags": ["Perception", "Cameras & Sensors"],
+      "frequent": false,
+      "specs": "AprilTag tracking, PoE / 12V input, aluminum housing",
+      "quantity": 1,
+      "min_quantity": 2,
+      "unit_id": "unit-cab-b",
+      "shelf_index": 2,
+      "bin_slot": 2,
+      "home_location_label": "Cabinet B / Drawer 3 / Bin B6",
+      "supplier_name": "WestCoast Products",
+      "purchase_url": "https://wcproducts.com/"
+    },
+    {
+      "id": "item-pa6cf-filament",
+      "name": "PA6-CF Carbon-Filled Nylon Filament (1kg)",
+      "tags": ["Hardware"],
+      "frequent": false,
+      "specs": "1.75mm, structural mounts and sensor brackets",
+      "quantity": 4,
+      "min_quantity": 2,
+      "unit_id": "unit-caddy-d",
+      "shelf_index": 0,
+      "bin_slot": 2,
+      "home_location_label": "Caddy D / Tray 1 / Bin D4",
+      "supplier_name": "Bambu Lab",
+      "purchase_url": "https://us.store.bambulab.com/"
+    }
+  ],
+  "allocations": [
+    { "item_id": "item-f60-motor", "project_id": "proj-eagle", "quantity": 4 },
+    { "item_id": "item-jetson-orin", "project_id": "proj-eagle", "quantity": 1 },
+    { "item_id": "item-realsense-d435i", "project_id": "proj-eagle", "quantity": 1 },
+    { "item_id": "item-gemfan-51466", "project_id": "proj-flight-kit", "quantity": 6 },
+    { "item_id": "item-lipo-6s", "project_id": "proj-flight-kit", "quantity": 4 },
+    { "item_id": "item-neo-vortex", "project_id": "proj-drivetrain", "quantity": 4 },
+    { "item_id": "item-canivore", "project_id": "proj-drivetrain", "quantity": 1 },
+    { "item_id": "item-xt60-kit", "project_id": "proj-bench", "quantity": 2 }
+  ],
+  "journal": [
+    {
+      "id": 1004,
+      "action": "CHECK_OUT",
+      "item_name": "Gemfan 51466 5\" Tri-Blade Props (Set of 4)",
+      "from_location": "Rack A / Shelf 1 / Bin A1",
+      "to_location": "Flight Test Kit",
+      "quantity": 2,
+      "timestamp": "14m ago"
+    },
+    {
+      "id": 1003,
+      "action": "CHECK_OUT",
+      "item_name": "CTRE CANivore USB-to-CAN FD Interface",
+      "from_location": "Cabinet B / Drawer 2 / Bin B3",
+      "to_location": "Drivetrain Prototype",
+      "quantity": 1,
+      "timestamp": "42m ago"
+    },
+    {
+      "id": 1002,
+      "action": "CONSUMED",
+      "item_name": "60A 4-in-1 BLHeli32 ESC Stack (30.5mm)",
+      "from_location": "Eagle Rev A Build",
+      "to_location": "Consumed / Damaged",
+      "quantity": 1,
+      "timestamp": "2h ago"
+    },
+    {
+      "id": 1001,
+      "action": "CHECK_IN",
+      "item_name": "Intel RealSense D435i Depth Camera",
+      "from_location": "Bench & Repairs",
+      "to_location": "Cabinet B / Drawer 3 / Bin B5",
+      "quantity": 1,
+      "timestamp": "Yesterday"
+    }
+  ]
+}

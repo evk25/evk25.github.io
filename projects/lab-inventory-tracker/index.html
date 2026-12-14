@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evan Kaba | Lab Inventory Tracker</title>
+    <meta name="description" content="A touch-first shelf kiosk and project-bucket inventory system built for fast-moving robotics labs and student engineering teams." />
+    <link rel="icon" type="image/x-icon" href="/favicon.png" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="sandbox.css" />
+</head>
+
+<body>
+    <main class="container">
+        <header class="site-header">
+            <div class="header-row header-full">
+                <div class="name">
+                    <a href="/" class="name-link" aria-label="Home">
+                        <span>Evan Kaba</span>
+                    </a>
+                </div>
+                <div class="header-actions">
+                    <a class="icon-btn" href="https://github.com/evk25" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                            <path d="M12 .5C5.65.5.5 5.65.5 12A11.5 11.5 0 0 0 8.36 22.94c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.3-1.28-1.65-1.28-1.65-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.74.4-1.26.73-1.55-2.55-.3-5.23-1.28-5.23-5.7 0-1.26.45-2.28 1.19-3.09-.12-.3-.52-1.53.11-3.18 0 0 .98-.31 3.2 1.18.94-.26 1.93-.39 2.92-.39s1.98.13 2.92.39c2.22-1.49 3.2-1.18 3.2-1.18.63 1.65.23 2.88.11 3.18.74.81 1.19 1.83 1.19 3.09 0 4.44-2.68 5.4-5.24 5.69.42.36.79 1.07.79 2.16v3.19c0 .31.21.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+                        </svg>
+                    </a>
+                    <a class="icon-btn" href="https://linkedin.com/in/evan-kaba/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                            <path d="M4.98 3.5A2.5 2.5 0 1 1 0 3.5a2.5 2.5 0 0 1 4.98 0ZM.25 8.96h4.5v14.5h-4.5v-14.5Zm7.5 0h4.3v1.98h.06c.6-1.14 2.1-2.34 4.33-2.34 4.63 0 5.48 3.05 5.48 7.01v7.85h-4.5v-6.96c0-1.66-.03-3.8-2.32-3.8-2.32 0-2.68 1.81-2.68 3.68v7.08h-4.5v-14.5Z" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="header-row header-compact" aria-label="Compact header">
+                <div class="name">
+                    <a href="/" class="name-link sm">
+                        <span>Evan Kaba</span>
+                    </a>
+                </div>
+                <div class="header-actions">
+                    <a class="icon-btn sm" href="https://github.com/evk25" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                            <path d="M12 .5C5.65.5.5 5.65.5 12A11.5 11.5 0 0 0 8.36 22.94c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.3-1.28-1.65-1.28-1.65-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.74.4-1.26.73-1.55-2.55-.3-5.23-1.28-5.23-5.7 0-1.26.45-2.28 1.19-3.09-.12-.3-.52-1.53.11-3.18 0 0 .98-.31 3.2 1.18.94-.26 1.93-.39 2.92-.39s1.98.13 2.92.39c2.22-1.49 3.2-1.18 3.2-1.18.63 1.65.23 2.88.11 3.18.74.81 1.19 1.83 1.19 3.09 0 4.44-2.68 5.4-5.24 5.69.42.36.79 1.07.79 2.16v3.19c0 .31.21.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+                        </svg>
+                    </a>
+                    <a class="icon-btn sm" href="https://linkedin.com/in/evan-kaba/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                            <path d="M4.98 3.5A2.5 2.5 0 1 1 0 3.5a2.5 2.5 0 0 1 4.98 0ZM.25 8.96h4.5v14.5h-4.5v-14.5Zm7.5 0h4.3v1.98h.06c.6-1.14 2.1-2.34 4.33-2.34 4.63 0 5.48 3.05 5.48 7.01v7.85h-4.5v-6.96c0-1.66-.03-3.8-2.32-3.8-2.32 0-2.68 1.81-2.68 3.68v7.08h-4.5v-14.5Z" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <article class="lit-page">
+            <!-- 1. Hero Section -->
+            <section class="lit-hero">
+                <h1>Lab Inventory Tracker</h1>
+                <p class="lit-subtitle">
+                    A touch-first shelf kiosk and project-bucket inventory system built for fast-moving robotics labs and student engineering teams.
+                </p>
+                <div class="lit-meta-tags">
+                    <span class="lit-meta-tag">Full-Stack Web</span>
+                    <span class="lit-meta-tag">Touch Kiosk UX</span>
+                    <span class="lit-meta-tag">Hardware Operations</span>
+                    <span class="lit-meta-tag">Open-Core</span>
+                </div>
+                <div class="lit-hero-actions">
+                    <a class="lit-cta-btn primary" href="#demo">Try Interactive Demo &darr;</a>
+                    <a class="lit-cta-btn" href="https://github.com/evk25/lab-inventory-tracker" target="_blank" rel="noopener noreferrer">View Source on GitHub</a>
+                    <a class="lit-cta-btn" href="#pilot">Request a Lab / Team Pilot</a>
+                </div>
+            </section>
+
+            <!-- 2. Interactive Kiosk Sandbox -->
+            <section class="lit-demo-section" id="demo">
+                <p class="lit-demo-prompt">
+                    Try it unguided: search for a part, drag it into a Project or Subteam bucket, or click Details to locate its shelf bin.
+                </p>
+                <div id="lit-sandbox-root" class="lit-sandbox">
+                    <div style="padding:24px;text-align:center;color:#475569;font-size:0.9rem;">
+                        Loading interactive kiosk sandbox...
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. The Problem -->
+            <section class="lit-section">
+                <h2>The Problem: Why Spreadsheets Fail at the Bench</h2>
+                <p>
+                    Under deadline pressure, a 14-year-old high school robotics builder and a 26-year-old PhD researcher behave the exact same way. Nobody walks over to a laptop, logs into a browser, and edits a spreadsheet row when grabbing a $20 connector pack or a $2,000 compute module off a shelf.
+                </p>
+                <p>
+                    Within a few weeks of any build season or research push, parts migrate from spare racks into mobile project totes, competition pit boxes, and personal bench drawers. Total counts drift out of sync, teams hit surprise stockouts right before a test flight or regional event, and leads burn thousands of dollars on duplicate rush orders (over $6,000 in a single academic lab semester, or roughly $5,000 per season on a competitive FRC team).
+                </p>
+            </section>
+
+            <!-- 4. How It Works -->
+            <section class="lit-section">
+                <h2>How It Works: 4 Core Design Decisions</h2>
+                <div class="lit-grid-2">
+                    <div class="lit-feature-card">
+                        <div class="lit-feature-num">01 / SPEED</div>
+                        <h3>&lt;15-Second Kiosk Checkout</h3>
+                        <p>
+                            Built for a cheap shelf-mounted tablet or Raspberry Pi touchscreen sitting right next to the parts rack. Drag and drop parts into color-coded buckets with instant visual and audio confirmation, with no barcode scanners or logins in the way.
+                        </p>
+                    </div>
+                    <div class="lit-feature-card">
+                        <div class="lit-feature-num">02 / ACCOUNTABILITY</div>
+                        <h3>Project &amp; Subteam Buckets</h3>
+                        <p>
+                            Tracks where active hardware went, not just total stock on hand. Research labs map buckets to active builds (<code>Eagle Rev A</code>, <code>ClearNav</code>); FRC teams map buckets to subteams or mechanisms (<code>Drivetrain</code>, <code>Intake</code>, <code>Competition Pit Box</code>).
+                        </p>
+                    </div>
+                    <div class="lit-feature-card">
+                        <div class="lit-feature-num">03 / DISCOVERY</div>
+                        <h3>Visual Floorplans &amp; Shelf Photos</h3>
+                        <p>
+                            Every part's <code>Details</code> card maps directly to a shelf photo and lab floorplan pin. New undergraduates and rookies locate screws, connectors, and flight controllers themselves instead of interrupting senior leads.
+                        </p>
+                    </div>
+                    <div class="lit-feature-card">
+                        <div class="lit-feature-num">04 / RESTOCKING</div>
+                        <h3>Running Low Alerts &amp; One-Click Reorders</h3>
+                        <p>
+                            Baseline thresholds flag low stock automatically, push alerts to Discord or Slack, and export clean purchase-order CSVs with direct supplier links before critical parts hit zero.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. Field Testing & Iteration Notes -->
+            <section class="lit-section">
+                <h2>Field Testing &amp; Iteration Notes</h2>
+                <p>
+                    Before locking down the kiosk interface, I ran unguided usability sessions across 6 testers representing real shop and lab roles: a university lab PI, a senior hardware lead, a graduate researcher, an FRC mentor, a workshop designer, and a non-technical baseline tester.
+                </p>
+                <div class="lit-metrics-row">
+                    <div class="lit-metric-tile">
+                        <div class="lit-metric-val">6 / 6 (100%)</div>
+                        <div class="lit-metric-lbl">Completed unguided part search and checkout</div>
+                    </div>
+                    <div class="lit-metric-tile">
+                        <div class="lit-metric-val">&lt; 20 sec</div>
+                        <div class="lit-metric-lbl">End-to-end checkout time on first use</div>
+                    </div>
+                    <div class="lit-metric-tile">
+                        <div class="lit-metric-val">4 UX Fixes</div>
+                        <div class="lit-metric-lbl">Shipped directly from shop-floor friction</div>
+                    </div>
+                </div>
+                <p>
+                    Those sessions directly drove four changes visible in the sandbox above: full-card gray-out states when stock hits zero (preventing wasted drag attempts), cumulative OR tag filtering so users can browse related hardware together, color-coded project buckets for peripheral recognition, and immediate visual plus Web Audio drop confirmation.
+                </p>
+            </section>
+
+            <!-- 6. Pilot Call-to-Action -->
+            <section class="lit-pilot-box" id="pilot">
+                <h2>Pilot Program for Research Labs &amp; FRC Teams</h2>
+                <p>
+                    Running a university research lab, makerspace, or FRC team? I'm onboarding a small batch of pilot labs and teams right now, whether you want a hosted workspace, a pre-configured shelf kiosk kit, or the self-hosted open-source build.
+                </p>
+                <div class="lit-hero-actions">
+                    <a class="lit-cta-btn primary" href="mailto:ejkaba@wpi.edu?subject=Lab%20Inventory%20Tracker%20Pilot%20Inquiry">Email About a Pilot (ejkaba@wpi.edu)</a>
+                    <a class="lit-cta-btn" href="/">Contact Methods on evankaba.com</a>
+                </div>
+            </section>
+
+            <div class="lit-back-nav">
+                <a href="/projects/index.html">&larr; Return to projects</a>
+            </div>
+        </article>
+    </main>
+
+    <script src="sandbox.js" defer></script>
+</body>
+
+</html>
